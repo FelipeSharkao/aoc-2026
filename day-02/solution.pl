@@ -2,32 +2,41 @@
 
 use v5.36;
 
-my $iota = 0;
-my %WAYPOINTS = (
-    r => $iota++,
-    o => $iota++,
-    y => $iota++,
-    g => $iota++,
-    b => $iota++,
-    v => $iota++,
-);
-my $CHARS = $iota;
+my @WAYPOINTS = qw(r o y g b v);
 
-sub move {
-    my $dis = shift;
-    my $ch  = shift;
+my %waypoint_to_idx;
+$waypoint_to_idx{$WAYPOINTS[$_]} = $_ for (0..$#WAYPOINTS);
 
-    my $step = $WAYPOINTS{$ch} - ($dis % $CHARS);
-    $step += $CHARS if $step <= 0;
-
-    return $dis + $step;
-}
-
-my $dis = 0;
-
+my @instrs;
+my %counts;
 for (<>) {
     chomp;
-    $dis = move $dis, $_ for (split //);
+    for (split //) {
+        push(@instrs, $_);
+        $counts{$_}++;
+    }
 }
 
-say "Traleved distance: $dis";
+say 'Traveled distance: ', distance(\@instrs);
+
+my @best_instrs = sort { best_order($a) <=> best_order($b) } @instrs;
+
+say 'Best distance: ', distance(\@best_instrs);
+
+sub distance {
+    my $instrs = shift;
+    my $dis = 0;
+
+    for (@{$instrs}) {
+        my $step = $waypoint_to_idx{$_} - ($dis % @WAYPOINTS);
+        $step += @WAYPOINTS if $step <= 0;
+        $dis += $step;
+    }
+
+    return $dis;
+}
+
+sub best_order {
+    my $ch = shift;
+    return (@WAYPOINTS - $waypoint_to_idx{$ch}) % @WAYPOINTS
+}
