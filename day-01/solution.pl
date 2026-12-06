@@ -40,7 +40,30 @@ print 'Most common IDs:', "\n";
 for my $it (@most_common) {
     print $it, ' => ', $counts{$it}, "\n"
 }
-print "\n";
 
 my $mul = $most_common[0] * $most_common[1] * $most_common[2];
-print $mul, "\n";
+print 'Multiplication => ', $mul, "\n";
+
+print "\n";
+
+my @least_common;
+for (0..2) {
+    my $min;
+    for my $num (@nums) {
+        if (
+            !defined($min)
+            || ($counts{$num} < $counts{$min} && none {$_ == $num} @least_common)
+        ) {
+            $min = $num
+        }
+    }
+    push @least_common, $min;
+}
+
+print 'Least common IDs:', "\n";
+for my $it (@least_common) {
+    print $it, ' => ', $counts{$it}, "\n"
+}
+
+my $mul = $least_common[0] * $least_common[1] * $least_common[2];
+print 'Multiplication => ', $mul, "\n";
